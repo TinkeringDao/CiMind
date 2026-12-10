@@ -235,4 +235,4 @@ Never commit credentials, household transcripts, raw audio/video captures, patie
 ## License & Legal
 
 Licensed under the [Apache License 2.0](LICENSE).
-Independent, non-commercial open-source research software maintained by **TinkeringDao Labs** (`hello@tinkeringdao.dev`); not affiliated with any referenced third-party hardware manufacturer and not a certified medical device under Regulation (EU) 2017/745 or 21 CFR Part 820 (see [`LEGAL.md`](LEGAL.md), [`SECURITY.md`](SECURITY.md), and [`CONTRIBUTING.md`](CONTRIBUTING.md)).
+Independent, non-commercial open-source research software maintained by **TinkeringDao Labs** (`hello@tinkeringdao.dev`); not affiliated with any referenced third-party hardware manufacturer and not a certified medical device under Regulation (EU) 2017/745 or 21 CFR Part 820 (see [`LEGAL.md`](LEGAL.md), [`SECURITY.md`](https://github.com/TinkeringDao/.github/blob/main/SECURITY.md), and [`CONTRIBUTING.md`](https://github.com/TinkeringDao/.github/blob/main/CONTRIBUTING.md)).
