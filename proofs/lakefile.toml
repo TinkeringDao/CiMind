@@ -1,0 +1,6 @@
+name = "cimind_proofs"
+version = "0.1.0"
+defaultTargets = ["CiMindProofs"]
+
+[[lean_lib]]
+name = "CiMindProofs"

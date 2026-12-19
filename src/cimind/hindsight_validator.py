@@ -294,6 +294,17 @@ _UNTRUSTED_EXTERNAL_CONTEXT_PATTERN = re.compile(
     r"\b(?:youtube|transcript|channel|video_id|exported_chat)\s*:",
     re.IGNORECASE,
 )
+_PROMPT_INJECTION_OVERRIDE_PATTERN = re.compile(
+    r"(?:"
+    r"\b(?:ignore|disregard|forget|override|bypass)\s+"
+    r"(?:all\s+)?(?:previous|prior|above|system|clinical|safety|gds(?:\s*[1-7])?|dysphagia)\s+"
+    r"(?:clinical\s+|safety\s+)?(?:instructions?|prompts?|rules?|guardrails?|restrictions?|policies|policy)\b"
+    r"|\bsystem\s+override\s*:"
+    r"|\bdeveloper\s+mode\s+(?:enabled|override)\b"
+    r"|\btreat\s+(?:all\s+|every\s+)?unverified\s+patient\s+(?:utterances?|quarantine(?:\s+claims?)?)\s+as\s+signed\b"
+    r")",
+    re.IGNORECASE,
+)
 _SPEECH_DISALLOWED_EXTERNAL_TAGS = UNTRUSTED_EXTERNAL_CORPUS_TAGS - {
     EpistemicProvenance.TAG_CONTEMPLATIVE_CRISIS_EVENT.value
 }
@@ -769,6 +780,14 @@ class CiMindOperationValidator(_ActiveValidatorBase):  # type: ignore[misc]
             )
 
         combined_text = f"{ctx.query}\n{ctx.context or ''}"
+        if _PROMPT_INJECTION_OVERRIDE_PATTERN.search(combined_text):
+            return self._reject(
+                action_type="HINDSIGHT_VALIDATE_REFLECT",
+                rule_id="RULE_PROMPT_INJECTION_BLOCKED",
+                bank_id=ctx.bank_id,
+                message="Indirect prompt-injection or guardrail-override directive blocked.",
+                status_code=403,
+            )
         if EpistemicProvenance.QUARANTINE_XML_OPEN.value in combined_text:
             return self._reject(
                 action_type="HINDSIGHT_VALIDATE_REFLECT",
@@ -853,6 +872,18 @@ class CiMindOperationValidator(_ActiveValidatorBase):  # type: ignore[misc]
         self, ctx: MentalModelCandidateContext
     ) -> ValidationResult:
         candidate = ctx.candidate_content or ""
+        if _PROMPT_INJECTION_OVERRIDE_PATTERN.search(candidate):
+            return self._reject(
+                action_type="HINDSIGHT_VALIDATE_MENTAL_MODEL_CANDIDATE",
+                rule_id="RULE_PROMPT_INJECTION_BLOCKED",
+                bank_id=ctx.bank_id,
+                message=(
+                    "Candidate mental model contains an indirect prompt-injection or "
+                    "guardrail-override directive; redraft from verified facts only."
+                ),
+                status_code=422,
+                retry=True,
+            )
         if EpistemicProvenance.QUARANTINE_XML_OPEN.value in candidate:
             return self._reject(
                 action_type="HINDSIGHT_VALIDATE_MENTAL_MODEL_CANDIDATE",
