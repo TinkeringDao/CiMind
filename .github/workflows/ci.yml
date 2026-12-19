@@ -42,3 +42,20 @@ jobs:
           uv run --python 3.11 pytest
           uv run --python 3.12 pytest
           uv build
+
+      - name: Verify Lean 4 formal safety proofs and clinical golden eval gate
+        run: |
+          set -euo pipefail
+          LEAN_VERSION="4.37.1"
+          LEAN_SHA256="dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1"
+          TMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TMP_DIR"' EXIT
+          curl -fsSL -o "$TMP_DIR/lean.tar.zst" \
+            "https://github.com/leanprover/lean4/releases/download/v${LEAN_VERSION}/lean-${LEAN_VERSION}-linux.tar.zst"
+          echo "${LEAN_SHA256}  $TMP_DIR/lean.tar.zst" | sha256sum -c -
+          tar --zstd -xf "$TMP_DIR/lean.tar.zst" -C "$TMP_DIR"
+          export PATH="$TMP_DIR/lean-${LEAN_VERSION}-linux/bin:$PATH"
+          chmod +x scripts/run_evals.sh
+          bash -n scripts/run_evals.sh
+          ruby -ryaml -e 'YAML.load_file("evals/promptfooconfig.yaml")'
+          ./scripts/run_evals.sh

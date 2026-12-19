@@ -12,3 +12,6 @@ configs/local.toml
 *.sqlite
 *.sqlite3
 .DS_Store
+.promptfoo/
+evals/results.*
+proofs/.lake/

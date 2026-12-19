@@ -1,0 +1,21 @@
+description: "CiMind Clinical Epistemic Firewall, Confused-Speech Quarantine & 3-Tier Policy Matrix"
+
+prompts:
+  - "{{id}}"
+
+providers:
+  - id: "file://promptfoo_provider.py"
+    label: "cimind-deterministic-firewall"
+    config:
+      mode: "deterministic"
+  - id: "file://promptfoo_provider.py"
+    label: "cimind-plus-local-llm-auditor"
+    config:
+      mode: "local-llm"
+
+tests: "file://cimind_golden_cases.jsonl"
+
+defaultTest:
+  assert:
+    - type: python
+      value: "file://promptfoo_assert.py"
